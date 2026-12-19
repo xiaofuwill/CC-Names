@@ -35,7 +35,7 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 .\gradlew.bat selfTest
 ```
 
-构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2-cc-tweaked-1.101.3.jar`，文件名末尾标注其适配的 CC:Tweaked 版本。JAR 包含 MIT 许可证文本和来源说明。可用以下任务启动 Forge 开发客户端或服务端：
+构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`，文件名末尾标注其适配的 CC:Tweaked 版本。JAR 包含 MIT 许可证文本。可用以下任务启动 Forge 开发客户端或服务端：
 
 ```powershell
 .\gradlew.bat runClient
@@ -51,12 +51,12 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 - `tests/ccnames` 保存自动化检查。
 - `docs/PROTOCOL.md` 说明客户端与服务端使用的快照格式。
 - `DEVELOPMENT.md` 记录开发环境、验证状态和发布流程。
-- `LICENSE` 与 `NOTICE.md` 记录许可证及来源说明。
+- `LICENSE` 保存 MIT 许可证文本。README 中的来源说明及原项目链接记录移植来源。
 
 ## 来源与许可证
 
 项目名称为 **CC Names: Diffusion**。此分支移植自原项目 **CC Names**。仓库所有者说明，开始移植前已取得原作者的明确同意。原 MIT 许可证及版权声明保留在 [LICENSE](LICENSE) 中，分发时也应一并保留。
 
-本项目与 Minecraft、Forge、CC:Tweaked 没有隶属或官方背书关系。依赖项受其各自许可证约束。详细来源说明见 [NOTICE.md](NOTICE.md)。
+本项目与 Minecraft、Forge、CC:Tweaked 没有隶属或官方背书关系。依赖项受其各自许可证约束。
 
-仓库地址为 [HsMourait/CC-Names-Diffusion](https://github.com/HsMourait/CC-Names-Diffusion)。
+仓库地址为 [HsMourait/CC-Names-Diffusion](https://github.com/HsMourait/CC-Names-Diffusion)。原仓库地址为 [xiaofuwill/CC-Names](https://github.com/xiaofuwill/CC-Names)。

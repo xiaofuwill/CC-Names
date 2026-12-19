@@ -20,7 +20,7 @@
 
 Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 依赖来自官方 Maven 仓库 `https://squiddev.cc/maven`，不需要把 JAR 复制到仓库。
 
-产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.18.2-cc-tweaked-1.101.3.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
+产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
 
 ## 自动化检查
 
@@ -37,9 +37,9 @@ Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 依赖来自官方
 
 - `compileJava`：通过，JDK 17，目标 Forge 40.3.0 与 CC:Tweaked 1.101.3。
 - `clean build selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
-- JAR 检查：已生成 33,130 字节的 `cc-names-diffusion-1.0.2+1.18.2-cc-tweaked-1.101.3.jar`。内含 1.18.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE` 和来源 `NOTICE.md`。
+- JAR 检查：已生成 `cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`。内含 1.18.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE`。
 - `runClient`：更新版本号后重新运行。开发客户端进入资源加载和纹理初始化阶段，随后手动关闭，未进入世界做交互测试。
-- `runServer`：Forge 发现目标模组和依赖后，因开发目录尚未接受 Minecraft EULA 而在服务器初始化前停止。没有修改 `eula.txt`。接受该协议后才能继续服务器启动测试。
+- `runServer`：在本地开发目录设置 `eula=true` 后通过。Forge 40.3.0 与 Minecraft 1.18.2 完成服务器初始化、世界生成并进入 `Done` 状态，随后手动停止服务器。
 - 实际游戏世界中的标签渲染、按键切换、远程联机行为仍需验收，不在上述自动化结果之内。
 
 ## 分支与工作树
@@ -69,4 +69,4 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 
 ## 许可证
 
-项目采用 MIT License，见 [LICENSE](LICENSE)。来源和第三方依赖说明见 [NOTICE.md](NOTICE.md)。
+项目采用 MIT License，见 [LICENSE](LICENSE)。移植来源和第三方依赖信息记载在 [README.md](README.md)。
