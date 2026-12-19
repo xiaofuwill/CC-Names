@@ -1,0 +1,2 @@
+pluginManagement { repositories { gradlePluginPortal(); maven { url = 'https://maven.minecraftforge.net' } } }
+rootProject.name = 'cc-names-diffusion-1.18.2-forge'

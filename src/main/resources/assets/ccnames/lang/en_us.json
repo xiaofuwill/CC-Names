@@ -1,9 +1,9 @@
 {
-  "category.ccnames": "CC Names",
+  "category.ccnames": "CC Names: Diffusion",
   "key.ccnames.mode": "Cycle CC labels",
-  "ccnames.nearby": "CC Names: Nearby",
-  "ccnames.focus": "CC Names: Crosshair only",
-  "ccnames.off": "CC Names: Off",
+  "ccnames.nearby": "CC Names: Diffusion · Nearby",
+  "ccnames.focus": "CC Names: Diffusion · Crosshair only",
+  "ccnames.off": "CC Names: Diffusion · Off",
   "ccnames.computer": "Computer",
   "ccnames.turtle": "Turtle",
   "ccnames.unassigned": "No ID",

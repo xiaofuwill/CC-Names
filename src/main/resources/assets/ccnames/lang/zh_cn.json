@@ -1,9 +1,9 @@
 {
-  "category.ccnames": "CC 编号牌",
+  "category.ccnames": "CC Names: Diffusion",
   "key.ccnames.mode": "切换编号显示模式",
-  "ccnames.nearby": "CC 编号牌 · 附近",
-  "ccnames.focus": "CC 编号牌 · 仅准星",
-  "ccnames.off": "CC 编号牌 · 已关闭",
+  "ccnames.nearby": "CC Names: Diffusion · 附近",
+  "ccnames.focus": "CC Names: Diffusion · 仅准星",
+  "ccnames.off": "CC Names: Diffusion · 已关闭",
   "ccnames.computer": "电脑",
   "ccnames.turtle": "海龟",
   "ccnames.unassigned": "未分配",

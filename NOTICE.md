@@ -1,30 +1,21 @@
-# 声明与来源（NOTICE）
+# 声明与来源
 
-## 项目
-CC 编号牌（CC Names）— 适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模组。仓库：https://github.com/xiaofuwill/CC-Names
+## 项目与来源
 
-## AI 开发声明
-本项目的模组源码（src/ccnames）、资源（resources）、测试（tests）、构建脚本（build.py）、开发脚本（dev/ 中的 .py 与 .sh）以及仓库文档由 AI 生成。仓库所有者提出需求、审核、进行游戏内验证并决定发布。AI 生成内容可能存在错误或遗漏；编译与自动化测试通过不等于实际游戏、服务器或多人环境验证。
+**CC Names: Diffusion** 是 CC Names 的移植版本。本仓库所有者说明，开始移植前已取得原作者的明确同意。原项目名称为 **CC Names**。
+
+此工作树适配 Minecraft 1.18.2、Forge 40.3.0 与 CC:Tweaked 1.101.3。1.20.1 Forge 版本保存在同一 Git 仓库的 `main` 分支。
 
 ## 许可证
-本仓库原创内容按 MIT License 发布，Copyright (c) 2026 CC Names contributors。LICENSE 保留原始许可证文本。
 
-仓库根目录中的各版本 JAR 与源码 ZIP 的哈希见 SHA256SUMS.txt；归档过程中未修改这些二进制文件和 ZIP。
+源码沿用仓库中的 MIT License。请在再分发时一并保留 `LICENSE` 文件中的版权声明和许可文本。原有版权声明为 `Copyright (c) 2026 CC Names contributors`。
 
-## 第三方组件
-本模组编译和运行依赖以下第三方环境，不随本仓库分发其类文件或资源：
+## 第三方依赖
 
-- Minecraft 1.20.1（Mojang Studios / Microsoft）
-- Minecraft Forge 47.4.10
-- CC:Tweaked 1.120.0、1.120.2
-- Java 17 兼容运行时（构建使用 JDK 17 或更高版本）
+构建和运行依赖 Minecraft、Minecraft Forge、CC:Tweaked、Gradle 与 Java。第三方文件由构建系统从其发布渠道取得，本分支不保存它们的二进制文件。各项目名称及商标归各自权利人所有。
 
-上述名称和项目归其各自权利人所有。CC Names 与 Mojang、Microsoft、Forge、CC:Tweaked 没有隶属、赞助或背书关系，也未获得其官方认可。
+CC Names: Diffusion 与 Mojang、Microsoft、Minecraft Forge、CC:Tweaked 没有隶属、赞助或官方背书关系。第三方依赖不因本项目的 MIT 许可证而改变其自身许可条件。
 
-## 开发参考文件
-dev/ 中的脚本会在本地对已安装的 Minecraft、Forge、CC:Tweaked JAR 调用 javap 或读取映射信息，生成仅供开发时查阅的字节码反汇编、API 签名和名称映射（例如 dev/*.txt、dev/*.api、dev/names.txt）。这些生成物来源于第三方程序，不属于本项目 MIT 许可的覆盖范围，未包含在本仓库中，并由 .gitignore 排除。仓库只包含开发者自写的 dev 脚本与 dev/README.md。需要查阅时，请在拥有合法安装的环境里重新生成。
+## 游戏内验证声明
 
-## 原始文件
-- CC-Names-1.0.0-source.zip、CC-Names-1.0.1-source.zip、CC-Names-1.0.2-source.zip 以及三个对应 JAR 是原始发布文件，未作改动。
-- 当前根目录 README.md、NOTICE.md、CHANGELOG.md、DEVELOPMENT.md、docs/PROTOCOL.md、dev/README.md 和 SHA256SUMS.txt 是为本仓库整理的说明与归档文件。1.0.0 与 1.0.1 的源码历史保存在标签 v1.0.0、v1.0.1 中。
-- dev/ 下的脚本来自原 CC-Names/dev 目录，脚本中可能保留作者开发环境的本机路径（如 PCL 版本目录），在其他机器运行前需要按实际环境修改。
+源码编译、自动化检查和开发环境启动不能证明所有游戏内行为均已通过实测。当前验证范围和未覆盖项目记录在 [DEVELOPMENT.md](DEVELOPMENT.md)。

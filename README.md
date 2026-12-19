@@ -1,74 +1,62 @@
-# CC 编号牌（CC Names）
+# CC Names: Diffusion
 
-CC 编号牌是一个适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模组。它为附近的 CC 电脑、海龟和有线上网外设显示标签，包括电脑/海龟编号、外设网络名，以及电脑和海龟的供电状态。
+CC Names: Diffusion 是 CC Names 的移植版本，为附近的 CC:Tweaked 电脑、海龟和有线调制解调器显示编号、外设名称与供电状态。
 
-- 运行环境：Minecraft 1.20.1、Forge 47.4.10、CC:Tweaked 1.120.0 或 1.120.2、Java 17 字节码；适配 HBF 整合包，不是 Fabric 模组。本模组使用 CC 内部实现，因此限定 CC 版本。
-- 许可证：[MIT](LICENSE)。
-- 开发声明：**AI 开发**。本项目的源码、资源、测试、开发脚本和文档由 AI 生成，仓库所有者提出需求、审核、进行游戏内验证并发布。详见 [NOTICE.md](NOTICE.md)。
-- 仓库：[xiaofuwill/CC-Names](https://github.com/xiaofuwill/CC-Names)
+## 当前分支
 
-## 版本与下载
+| 分支 | 游戏版本 | 加载器 | CC:Tweaked | Java |
+| --- | --- | --- | --- | --- |
+| `main` | Minecraft 1.20.1 | Forge | 1.120.0 或 1.120.2 | 17 |
+| `mc/1.18.2-forge` | Minecraft 1.18.2 | Forge 40.3.0 | 1.101.3 | 17 |
 
-| 版本 | 日期 | 主要变化 | 发布页 |
-| --- | --- | --- | --- |
-| 1.0.2 | 2026-12-19 | 显示电脑/海龟供电状态（绿色开机、灰色关机）；服务端同步海龟状态；快照尾部为可选字段，可读取旧版快照 | [v1.0.2](https://github.com/xiaofuwill/CC-Names/releases/tag/v1.0.2) |
-| 1.0.1 | 2026-12-16 | 同一个 JAR 同时支持 CC:Tweaked 1.120.0 与 1.120.2 | [v1.0.1](https://github.com/xiaofuwill/CC-Names/releases/tag/v1.0.1) |
-| 1.0.0 | 2026-12-16 | 初始版：附近电脑/海龟编号、有线外设名、F8 切换显示模式 | [v1.0.0](https://github.com/xiaofuwill/CC-Names/releases/tag/v1.0.0) |
+本工作树对应 `mc/1.18.2-forge`。每个版本使用独立的 Git worktree，共用同一个仓库和对象库。这样可以同时打开不同版本的源码，提交仍各自落在当前分支。
 
-每个发布页提供对应版本的 JAR 与源码 ZIP。仓库根目录也保留三个版本的原始 JAR 和源码 ZIP；标签 v1.0.0、v1.0.1、v1.0.2 分别指向对应版本提交。当前版本为 1.0.2。
+```powershell
+git worktree list
+git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
+```
 
-## 安装
+以上创建命令从 `Work-1.20.1-Forge` 工作树执行。如果分支已存在，省略 `-b` 并直接指定分支。移除工作树前请先提交或妥善保存未提交改动，然后运行 `git worktree remove <路径>`。不要在两个工作树中同时检出同一个分支。
 
-1. 从对应 Release 下载 JAR，例如 CC-Names-1.20.1-Forge-1.0.2.jar。退出游戏后将它放入 HBF 版本目录的 mods 文件夹，与 CC:Tweaked 并列，不要覆盖原模组。例如 PCL 版本隔离目录中的 <code>versions/HBF/mods</code>。
-2. 单机只需安装这一个附加模组。远程联机要查看海龟开关机状态和箱子等外设的完整网络名时，服主也需在 Forge 服务器 mods 下安装同一 JAR 并重启。未装该附加模组的玩家不需要它来连接。不要把源码 ZIP 放进 mods。
-3. 进入游戏，F8 在“附近 → 仅准星 → 关闭”之间切换。可在按键设置的“CC 编号牌”分类改键。F1 隐藏界面时也会隐藏标签。退出后移除附加 JAR 即可卸载。
-4. 从 1.0.0 或 1.0.1 升级到 1.0.2 时，请先移除旧编号牌 JAR，再放入新 JAR。切换 CC 主模组版本无需更换编号牌 JAR。
+## 功能
 
-## 读标签
-
-- 电脑和海龟编号左边的空心方框表示电源状态：亮绿色＝开机，灰色＝关机。附近浮签、紧凑编号和准星详情都会显示。光标闪烁也算开机；不代表一定在运行某个程序。容器等外设名旁不显示电源框。
-- 电脑状态由原版 CC 方块同步。海龟状态需要单机内置服务端或远程服务器上的新版编号牌同步。没有状态数据、同步过期或位置和编号不匹配时不画框，不当作关机。状态只读，不会自动开机或分配编号。
-- 蓝色是电脑本机 ID，绿色是海龟本机 ID；未分配时不会自动开机或创建 ID。电脑、海龟不接线也会显示。金色是已激活有线调制解调器暴露的外设名，如 chest_7。二者可以同时出现，编号不一定相同。灰色“已接入”表示没有收到具体外设名。
-- 准星对准容器或其有线调制解调器，无需点击即可看完整名称，例如 minecraft:chest_7。写 Lua 时用准星显示的全名，不要只用数字。整块式调制解调器会列出各面实际连接的名字。贴片式调制解调器浮签定位到连接面相邻的方块。
-- 仅扫描玩家周围 20 格内已加载的电脑、海龟和有线调制解调器，非整个远端网络清单。检查视线遮挡；标签密集时先错开，再缩为 #数字，仍放不下的标签隐藏，靠近或瞄准即可。悬浮显示不会改变方块或开关连接。普通无线调制解调器不会为附近容器赋名。
-- 客户端约每 5 tick 更新；内置或独立服务端每 10 tick 检查附近连接和海龟状态，变化时发送快照，约每 3 秒刷新；每人最多 512 条连接和 512 条海龟状态、每名最多 128 字符。可选频道 ccnames:nearby 只从服务端向装有本模组的玩家发送维度、附近调制解调器坐标、面和名称，以及附近海龟的坐标、编号和开机标记，不发容器内容或终端文本。服务端同步范围按距离，不按墙体或领地过滤；遮挡仅在客户端处理。服主应据此决定是否安装。
-- 远程服没装本模组时，原 CC 会同步电脑和海龟 ID，但不发有线外设名。此时可以看到二者的本机 ID、电脑开关机状态和调制解调器连接状态，但看不到海龟电源框；整块式调制解调器只标本体，不猜哪一面连接。没有模拟右键、读取存档或发送命令。
-
-## 快速验收（需游戏内验证）
-
-1. 进入单机，靠近已启用的有线箱子，对照准星全名与同网电脑 peripheral.getNames()；断开、重连后检查更新。
-2. 走到多台电脑或海龟前，对照 os.getComputerID()；分别开机、关机，观察绿框和灰框切换，等待光标闪烁时绿框应保持不变。检查海龟移动、转向、切换维度与 F8 三档。
-3. 远程服分别在仅装客户端、两端安装时核实灰色状态及完整名称。未安装此附加模组的正常 CC 客户端可另行验证兼容性。
-
-## 仓库内容
-
-| 路径 | 说明 |
-| --- | --- |
-| [NOTICE.md](NOTICE.md) | AI 开发、许可证、第三方环境和开发参考文件说明 |
-| [CHANGELOG.md](CHANGELOG.md) | 三个版本的变化与验证记录 |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | 构建、测试、开发与发布流程 |
-| [docs/PROTOCOL.md](docs/PROTOCOL.md) | 频道 ccnames:nearby、快照二进制格式与兼容性 |
-| [dev/README.md](dev/README.md) | 开发脚本用途与本地参考文件生成说明 |
-| src/ccnames、resources、tests、build.py | 1.0.2 源码、资源、测试与构建脚本 |
-| <code>CC-Names-*.jar</code>、<code>CC-Names-*-source.zip</code> | 三个版本的原始二进制与源码包 |
-| [SHA256SUMS.txt](SHA256SUMS.txt) | 六个发布文件的 SHA-256 |
-
-1.0.0 与 1.0.1 的源码保存在对应标签中；当前根目录的源码为 1.0.2。dev 脚本和发布说明只放在当前版本。开发过程中由第三方 JAR 生成的 javap 反汇编、API 签名和名称映射不随仓库发布，生成方式见 [dev/README.md](dev/README.md)。
+- F8 在附近标签、仅准星详情和关闭之间切换。
+- 显示电脑和海龟的编号及供电状态。
+- 显示已连接有线外设的本地名称，并支持准星查看完整名称。
+- 只扫描玩家附近已加载区块，不为显示标签加载新区块。
+- 单人和多人环境使用同一频道同步附近的有线外设名称与海龟状态。
 
 ## 构建与验证
 
-Windows，Python 3.11+，JDK 17 或更高版本。构建使用 PCL 已安装的 Forge 生产环境 SRG 库，在项目根目录执行：
+需要 JDK 17 或兼容版本。首次构建需要网络以下载 Minecraft Forge、Gradle 插件及 CC:Tweaked 依赖。CC:Tweaked 从其官方 Maven 仓库取得，仓库不保存第三方 JAR。
 
-~~~text
-python build.py "你的 HBF 版本目录"
-~~~
+```powershell
+.\gradlew.bat build
+.\gradlew.bat selfTest
+```
 
-不传参数时 build.py 会使用作者开发环境中写死的默认路径，请在其他机器上显式传入自己的版本目录。该目录需要同名版本 JSON、mods 中原版 CC 和 ../../libraries 中的完整 Forge 及 Minecraft SRG 依赖。无需 Gradle 或联网。项目不分发 Minecraft、Forge、CC 的类或资源。详见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2.jar`，其中包含 MIT 许可证文本和来源说明。可用以下任务启动 Forge 开发客户端或服务端：
 
-1.0.2 源码 ZIP 在仓库归档时重新构建与测试：JDK 25.0.3，CC:Tweaked 1.120.0 与 1.120.2 均通过测试；重建 JAR 为 26,768 字节，17 个条目名称与原始 1.0.2 JAR 一致且逐条字节一致。归档环境不允许 build.py 使用临时目录，因此使用固定输出目录运行等价的编译与测试步骤。1.0.0 与 1.0.1 本次仅核对原始文件的 SHA-256，未重新构建。
+```powershell
+.\gradlew.bat runClient
+.\gradlew.bat runServer
+```
 
-## 许可证与致谢
+`selfTest` 覆盖标签投影与布局、电源状态、六面有线调制解调器、网络封包往返、旧快照读取和输入边界。构建及自动化测试通过不代表标签已在真实世界中完成完整的视觉与多人游戏验收，详细记录见 [DEVELOPMENT.md](DEVELOPMENT.md)。
 
-代码和文档采用 [MIT License](LICENSE)，版权行为 Copyright (c) 2026 CC Names contributors。
+## 目录
 
-构建和运行依赖 Minecraft、Mojang、Forge 和 CC:Tweaked。本项目不包含它们的类文件、资源或反编译输出，与上述项目无隶属、赞助或背书关系。开发过程中用到的第三方引用仅保留在本地，不随仓库发布。详见 [NOTICE.md](NOTICE.md)。
+- `src/main/java/ccnames` 保存 1.18.2 移植源码。
+- `src/main/resources` 保存 Forge 元数据和语言资源。
+- `tests/ccnames` 保存自动化检查。
+- `docs/PROTOCOL.md` 说明客户端与服务端使用的快照格式。
+- `DEVELOPMENT.md` 记录开发环境、验证状态和发布流程。
+- `LICENSE` 与 `NOTICE.md` 记录许可证及来源说明。
+
+## 来源与许可证
+
+项目名称为 **CC Names: Diffusion**。此分支移植自原项目 **CC Names**。仓库所有者说明，开始移植前已取得原作者的明确同意。原 MIT 许可证及版权声明保留在 [LICENSE](LICENSE) 中，分发时也应一并保留。
+
+本项目与 Minecraft、Forge、CC:Tweaked 没有隶属或官方背书关系。依赖项受其各自许可证约束。详细来源说明见 [NOTICE.md](NOTICE.md)。
+
+仓库地址为 [HsMourait/CC-Names-Diffusion](https://github.com/HsMourait/CC-Names-Diffusion)。

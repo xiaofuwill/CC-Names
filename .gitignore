@@ -7,3 +7,7 @@ Thumbs.db
 dev/*.txt
 dev/*.api
 dev/names.txt
+.gradle/
+build/
+local-mods/
+run/

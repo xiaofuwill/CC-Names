@@ -1,73 +1,72 @@
-# 开发与构建
+# 开发、构建与验证
 
-## 环境
+## 目标环境
 
-- Windows，Python 3.11+，JDK 17 或更高版本（编译使用 javac --release 17）。
-- Minecraft 1.20.1、Forge 47.4.10、CC:Tweaked 1.120.0 和/或 1.120.2，已安装在一个 PCL 版本目录中。
-- 构建使用该版本目录的版本 JSON、mods 中的 CC 原版 JAR，以及 ../../libraries 中的 Forge 与 Minecraft SRG 依赖。不需要 Gradle，也不需要联网。
-- 本模组不是 Fabric 模组，也不是通用 Forge 1.20.1 模组；mods.toml 限定 Forge [47.4.10,48)、Minecraft [1.20.1]、CC:Tweaked [1.120.0],[1.120.2]。
+- Minecraft 1.18.2
+- Minecraft Forge 40.3.0
+- CC:Tweaked 1.101.3
+- JDK 17
 
-## 源码结构
-
-~~~text
-src/ccnames/CCNames.java       频道、快照编解码、服务端扫描与发送
-src/ccnames/ClientLabels.java   客户端接收、标签、F8 模式与渲染
-src/ccnames/Layout.java         投影、防重叠、缩放与供电状态枚举
-tests/ccnames/Checks.java       自动化断言
-resources/META-INF/mods.toml    模组元数据与依赖
-resources/assets/ccnames/lang/  中英文语言文件
-build.py                        构建与测试脚本
-dev/                            开发脚本与说明
-~~~
+依赖版本在 `gradle.properties` 和 `src/main/resources/META-INF/mods.toml` 中声明。源码使用 CC:Tweaked 的内部实现类，因此当前仅声明并验证 CC:Tweaked 1.101.3。
 
 ## 构建
 
-在仓库根目录执行：
+在本工作树根目录运行：
 
-~~~text
-python build.py "你的 HBF 版本目录"
-~~~
+```powershell
+.\gradlew.bat build
+.\gradlew.bat selfTest
+```
 
-不传参数时，build.py 使用作者环境里写死的默认 HBF 路径；在其他机器上请显式传入自己的版本目录。build.py 读取版本目录内同名 JSON（例如 HBF.json）的 libraries 列表，检查 mods 中的 CC:Tweaked .jar 或 .jar.disabled，核对 mods.toml 元数据，然后：
+Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 依赖来自官方 Maven 仓库 `https://squiddev.cc/maven`，不需要把 JAR 复制到仓库。
 
-1. 用 javac --release 17 将 src/ccnames 编译到临时目录，并连同 resources 打包成候选 JAR。
-2. 若两个 CC 版本都已安装，分别编译并比较所有 .class 的字节；不一致则报错。
-3. 编译 tests，并用 java -ea 运行 ccnames.Checks，传入模组依赖版本范围与一个 CC JAR。测试会断言：编译产物从该 CC JAR 加载、版本范围只匹配 1.120.0 与 1.120.2，以及投影、电源、封包与边界行为。
-4. 在项目根目录输出 CC-Names-1.20.1-Forge-1.0.2.jar。
+产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.18.2.jar`。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
 
-build.py 不改变 .jar 与 .jar.disabled 的启用状态。编译与自动化测试通过不等于实际启动游戏、进入服务器或多人联机验证。
+## 自动化检查
 
-## 自动化测试覆盖
+`selfTest` 检查以下内容：
 
-- 屏幕投影、裁剪、防重叠标签与 #数字短名。
-- 所有 ComputerState：OFF 关闭，ON 与 BLINKING 均视为开机；供电颜色与间距；海龟状态缺失、编号不符时不着色。
-- 512 条海龟状态、旧快照（没有尾部海龟段）、重复位置、非法海龟数与非法连接数、非法面序号。
-- Minecraft 封包往返（0、1、6、512 条连接）、CC 六面与激活状态、Maven 版本范围。
+- 屏幕投影、边界裁剪、标签放置、重叠和简写。
+- 电脑与海龟开关机状态的映射。
+- 六个调制解调器方向及连接方块位置。
+- 快照封包往返、旧格式快照读取和最大数量限制。
 
-## 归档验证（2026-12-20）
+这些检查不替代真实游戏中的视觉、多区块移动、专用服务器连接或多人兼容性测试。
 
-使用 1.0.2 源码 ZIP 中的源码，在本机 JDK 25.0.3 和 HBF 版本目录的 Forge/CC 库下重新构建：
+## 当前验证记录
 
-- CC:Tweaked 1.120.0 与 1.120.2 两种环境均成功编译，测试全部 PASS。
-- 生成 26,768 字节的 JAR；与仓库中的原始 CC-Names-1.20.1-Forge-1.0.2.jar 比较，17 个条目名称一致，逐条字节无差异。
-- 归档环境不允许 build.py 使用 tempfile.TemporaryDirectory（无法在临时目录下创建子目录），所以使用固定构建目录运行等价的 javac、JAR 打包与 java -ea 测试；未修改 build.py 或 1.0.2 源码。
-- 1.0.0 与 1.0.1 在本次归档中只核对 JAR/源码 ZIP 的 SHA-256 与 ZIP 成员，不声称重新构建或重新测试。
+- `compileJava`：通过，JDK 17，目标 Forge 40.3.0 与 CC:Tweaked 1.101.3。
+- `clean build selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
+- JAR 检查：已生成 33,114 字节的 `cc-names-diffusion-1.0.2+1.18.2.jar`。内含 1.18.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE` 和来源 `NOTICE.md`。
+- `runClient`：开发客户端发现 `ccnames` 1.0.2+1.18.2 和 CC:Tweaked 1.101.3，并进入资源加载和纹理初始化阶段。随后手动关闭客户端，未进入世界做交互测试。
+- `runServer`：Forge 发现目标模组和依赖后，因开发目录尚未接受 Minecraft EULA 而在服务器初始化前停止。没有修改 `eula.txt`。接受该协议后才能继续服务器启动测试。
+- 实际游戏世界中的标签渲染、按键切换、远程联机行为仍需验收，不在上述自动化结果之内。
 
-## 开发脚本
+## 分支与工作树
 
-dev/ 保存开发时用于查看 Forge/CC API、反汇编字节码、比较 1.120.0 与 1.120.2 差异、核对同步逻辑和发布文件的脚本。它们是过程性工具，不是运行模组所需，且其中若干脚本写死了作者本机的 PCL 路径。用途、生成物与运行方式见 [dev/README.md](dev/README.md)。由第三方程序生成的 .txt、.api 与 names.txt 不在仓库中。
+仓库使用版本分支隔离 Minecraft 和加载器 API。`main` 保存 1.20.1 Forge，`mc/1.18.2-forge` 保存本移植版本。推荐将工作树并列放在仓库目录下，避免把一个版本的构建输出混入另一个版本。以下检查命令从 `Work-1.20.1-Forge` 工作树运行。
 
-## 协议文档
+```powershell
+git worktree list
+git -C "..\Work-1.18.2-Forge" status
+```
 
-服务端到客户端的频道 ccnames:nearby、快照二进制格式、可选海龟状态段、兼容性与校验规则见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
+从 `Work-1.20.1-Forge` 工作树创建此分支的并列工作树时，先确认分支不存在：
 
-## 发布流程
+```powershell
+git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
+```
 
-1. 更新 resources/META-INF/mods.toml 的版本与依赖范围，更新 build.py 的输出 JAR 名称，以及 README、CHANGELOG 与 dev/release.py 中写死的 1.0.2 版本名。
-2. 在两个 CC 版本上运行构建与自动化测试。
-3. 把新 JAR 与对应源码 ZIP 放入仓库根目录，更新 SHA256SUMS.txt。
-4. 提交、打版本标签并创建 Release，附上该版本 JAR 与源码 ZIP。旧版本标签和产物保持不改。
+对于已存在的分支，使用 `git worktree add <路径> <分支名>`。在工作树内执行 Git 命令只会操作该工作树当前分支。提交前确认 `git branch --show-current` 和 `git status`。
+
+## 发布检查
+
+1. 确认分支、游戏版本、Forge 与 CC:Tweaked 版本。
+2. 更新 `gradle.properties`、`mods.toml`、README 和更新日志中的版本号。
+3. 运行 `build` 与 `selfTest`，再按需要启动客户端和服务端。
+4. 检查 `build/libs` 中产物的 `META-INF/mods.toml`、依赖范围和 JAR 内容。
+5. 将对应 JAR 与源码发布到项目的发行页，并保留 MIT 许可证及版权声明。
 
 ## 许可证
 
-MIT License，见 [LICENSE](LICENSE)。本项目为 AI 开发，详见 [NOTICE.md](NOTICE.md)。
+项目采用 MIT License，见 [LICENSE](LICENSE)。来源和第三方依赖说明见 [NOTICE.md](NOTICE.md)。

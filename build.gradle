@@ -1,0 +1,69 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.148'
+}
+
+group = 'dev.ccnames'
+version = project.mod_version
+base { archivesName = 'cc-names-diffusion' }
+
+repositories {
+    maven { url = 'https://squiddev.cc/maven' }
+    mavenCentral()
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods { ccnames { sourceSet(sourceSets.main) } }
+}
+
+dependencies {
+    modImplementation 'org.squiddev:cc-tweaked-1.18.2:1.101.3'
+}
+
+processResources {
+    from('LICENSE') { into 'META-INF' }
+    from('NOTICE.md') { into 'META-INF' }
+    var props = [minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+                 forge_version: forge_version, forge_version_range: forge_version_range,
+                 loader_version_range: loader_version_range, mod_id: mod_id, mod_name: mod_name,
+                 mod_license: mod_license, mod_version: mod_version, mod_authors: mod_authors,
+                 mod_description: mod_description]
+    inputs.properties props
+    filteringCharset = 'UTF-8'
+    filesMatching('META-INF/mods.toml') { expand props }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+sourceSets {
+    test {
+        java.srcDirs = ['tests']
+    }
+}
+
+tasks.named('compileTestJava') {
+    classpath += tasks.named('compileJava').get().classpath
+}
+
+tasks.named('test') {
+    enabled = false
+}
+
+tasks.register('selfTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs protocol, display-layout and status checks for the 1.18.2 port'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath + tasks.named('compileJava').get().classpath
+    mainClass = 'ccnames.Checks'
+    jvmArgs '-ea'
+}

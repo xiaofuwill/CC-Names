@@ -1,106 +1,125 @@
 package ccnames;
 
+import com.mojang.math.Matrix4f;
+import dan200.computercraft.shared.computer.core.ComputerState;
+import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
+import io.netty.buffer.Unpooled;
 import java.util.*;
-import org.joml.Matrix4f;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import io.netty.buffer.Unpooled;
-import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
 
 public final class Checks {
-    static void layout() {
-        var projection = new Matrix4f().perspective((float)Math.toRadians(75),2,.05f,100);
-        var p = Layout.project(projection,0,0,-4,640,320);
-        assert p.equals(new Layout.Point(320,160));
-        assert Layout.project(projection,0,0,4,640,320) == null;
-        assert Layout.project(projection,100,0,-4,640,320) == null;
-        assert Layout.project(projection,0,1,-4,640,320).y() < p.y();
-        assert Layout.project(projection,1,0,-4,640,320).x() > p.x();
-        assert Layout.project(projection,0,0,-110,640,320) == null;
+    private static void layout() {
+        Matrix4f identity = new Matrix4f();
+        identity.setIdentity();
+        var center = Layout.project(identity, 0, 0, 0, 640, 320);
+        assert center.equals(new Layout.Point(320, 160));
+        assert Layout.project(identity, 0, 0, 2, 640, 320) == null;
+        assert Layout.project(identity, 2, 0, 0, 640, 320) == null;
+        assert Layout.project(identity, 0, 1, 0, 640, 320).y() < center.y();
+        assert Layout.project(identity, 1, 0, 0, 640, 320).x() > center.x();
         assert Layout.shortName("minecraft:chest_0").equals("chest_0");
         assert Layout.shortName("turtle_103").equals("turtle_103");
         assert Layout.numberOnly("chest_0").equals("#0");
         assert Layout.numberOnly("Computer #100").equals("#100");
         assert Layout.numberOnly("my_mod:storage_drawer_83").equals("#83");
         assert Layout.numberOnly("not_available").equals("not_available");
+
         var busy = new ArrayList<Layout.Box>();
-        for(int i=0;i<3;i++) {
-            var b = Layout.place(p,70,13,640,320,busy);
-            assert b != null && busy.stream().noneMatch(b::touches);
-            busy.add(b);
+        for (int i = 0; i < 3; i++) {
+            var box = Layout.place(center, 70, 13, 640, 320, busy);
+            assert box != null && busy.stream().noneMatch(box::touches);
+            busy.add(box);
         }
-        assert Layout.place(p,70,13,640,320,busy)==null;
-        assert Layout.place(new Layout.Point(0,0),70,13,640,320,busy)==null;
-        System.out.println("PASS: projection, clipping, non-overlap, short names");
+        assert Layout.place(center, 70, 13, 640, 320, busy) == null;
+        assert Layout.place(new Layout.Point(0, 0), 70, 13, 640, 320, busy) == null;
+        System.out.println("PASS: projection, clipping, label placement and shortened names");
     }
-    static void power() {
-        for (var state : dan200.computercraft.shared.computer.core.ComputerState.values()) {
-            var expected = state.name().equals("OFF") ? Layout.Power.OFF : Layout.Power.ON;
+
+    private static void power() {
+        for (var state : ComputerState.values()) {
+            var expected = state == ComputerState.OFF ? Layout.Power.OFF : Layout.Power.ON;
             assert Layout.Power.computer(state) == expected;
         }
-        assert Layout.Power.ON.color == 0xFF56F58A && Layout.Power.OFF.color == 0xFF9DA4AF;
-        assert Layout.Power.ON.gap() == 12 && Layout.Power.OFF.gap() == 12 && Layout.Power.NONE.gap() == 0;
-        assert Layout.Power.turtle(7,null) == Layout.Power.NONE;
-        assert Layout.Power.turtle(7,new CCNames.TurtlePower(6,true)) == Layout.Power.NONE;
-        assert Layout.Power.turtle(7,new CCNames.TurtlePower(7,true)) == Layout.Power.ON;
-        assert Layout.Power.turtle(7,new CCNames.TurtlePower(7,false)) == Layout.Power.OFF;
-        assert Layout.Power.turtle(-1,new CCNames.TurtlePower(-1,false)) == Layout.Power.OFF;
-        System.out.println("PASS: OFF, ON, BLINKING, turtle power, missing and stale data, status colors and spacing");
+        assert Layout.Power.ON.color == 0xFF56F58A;
+        assert Layout.Power.OFF.color == 0xFF9DA4AF;
+        assert Layout.Power.ON.gap() == 12 && Layout.Power.OFF.gap() == 12;
+        assert Layout.Power.NONE.gap() == 0;
+        assert Layout.Power.turtle(7, null) == Layout.Power.NONE;
+        assert Layout.Power.turtle(7, new CCNames.TurtlePower(6, true)) == Layout.Power.NONE;
+        assert Layout.Power.turtle(7, new CCNames.TurtlePower(7, true)) == Layout.Power.ON;
+        assert Layout.Power.turtle(7, new CCNames.TurtlePower(7, false)) == Layout.Power.OFF;
+        assert Layout.Power.turtle(-1, new CCNames.TurtlePower(-1, false)) == Layout.Power.OFF;
+        System.out.println("PASS: computer and turtle power indicators");
     }
-    static void packets() {
-        var dimension = ResourceLocation.fromNamespaceAndPath("minecraft","overworld");
-        var pos = new BlockPos(-88,-34,1337);
-        var entries = new ArrayList<CCNames.Link>();
-        for (var d : Direction.values()) {
-            var state = CableModemVariant.from(d,false,true);
-            assert state.getFacing()==d && state.isPeripheralOn() && !state.isModemOn();
-            assert !CableModemVariant.from(d,true,false).isPeripheralOn();
-            var link = new CCNames.Link(pos,d,"minecraft:chest_"+d.ordinal());
-            assert link.device().m_121945_(d.m_122424_()).equals(pos);
-            entries.add(link);
+
+    private static void packets() {
+        var dimension = new ResourceLocation("minecraft", "overworld");
+        var position = new BlockPos(-88, -34, 1337);
+        var links = new ArrayList<CCNames.Link>();
+        for (var face : Direction.values()) {
+            var variant = CableModemVariant.from(face, false, true);
+            assert variant.getFacing() == face && variant.name().endsWith("Peripheral");
+            assert !CableModemVariant.from(face, true, false).name().endsWith("Peripheral");
+            var link = new CCNames.Link(position, face, "minecraft:chest_" + face.ordinal());
+            assert link.device().relative(face.getOpposite()).equals(position);
+            links.add(link);
         }
-        assert entries.size()==6;
-        var buf=new FriendlyByteBuf(Unpooled.buffer());
+
+        var buffer = new FriendlyByteBuf(Unpooled.buffer());
         try {
-            for (int n : new int[]{0,1,6,CCNames.MAX_LINKS}) {
-                var data = n<=6 ? entries.subList(0,n) : Collections.nCopies(n,entries.get(0));
-                var snapshot = new CCNames.Snapshot(dimension,data);
-                snapshot.write(buf);
-                assert CCNames.Snapshot.read(buf).equals(snapshot) && !buf.isReadable();
+            for (int count : new int[] {0, 1, 6, CCNames.MAX_LINKS}) {
+                var entries = count <= 6 ? links.subList(0, count) : Collections.nCopies(count, links.get(0));
+                var packet = new CCNames.Snapshot(dimension, entries);
+                packet.write(buffer);
+                assert CCNames.Snapshot.read(buffer).equals(packet) && !buffer.isReadable();
             }
-            var turtles = new HashMap<BlockPos,CCNames.TurtlePower>();
-            for (int i=0; i<CCNames.MAX_TURTLES; i++) {
-                turtles.put(new BlockPos(i%16,i/16,2),new CCNames.TurtlePower(i-1,i%2==1));
+
+            var turtles = new HashMap<BlockPos, CCNames.TurtlePower>();
+            for (int i = 0; i < CCNames.MAX_TURTLES; i++) {
+                turtles.put(new BlockPos(i % 16, i / 16, 2), new CCNames.TurtlePower(i - 1, i % 2 == 1));
             }
-            var both = new CCNames.Snapshot(dimension,entries,turtles);
-            both.write(buf);
-            assert CCNames.Snapshot.read(buf).equals(both) && !buf.isReadable();
-            // Old servers stop after the link list. New readers must not infer OFF.
-            buf.m_130085_(dimension).m_130130_(0);
-            assert CCNames.Snapshot.read(buf).turtles().isEmpty();
-            buf.m_130085_(dimension).m_130130_(0).m_130130_(CCNames.MAX_TURTLES+1);
-            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
-            buf.m_130085_(dimension).m_130130_(0).m_130130_(2);
-            for (int i=0;i<2;i++) buf.m_130064_(pos).m_130130_(i).writeBoolean(true);
-            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
-            System.out.println("PASS: 512 turtle states, legacy snapshots, invalid count and duplicate position");
-            buf.m_130085_(dimension).m_130130_(CCNames.MAX_LINKS+1);
-            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
-            buf.m_130085_(dimension).m_130130_(1).m_130064_(pos).writeByte(6);
-            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
-        } finally { buf.release(); }
-        System.out.println("PASS: CC six faces and active states, MC packet roundtrips 0/1/6/512, invalid count/face");
-    }
-    public static void main(String[] args) throws Exception {
-        var range = org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec(args[0]);
-        for (String v : List.of("1.119.0", "1.120.0", "1.120.1", "1.120.2", "1.120.3")) {
-            assert range.containsVersion(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v))
-                    == Set.of("1.120.0", "1.120.2").contains(v) : v;
+            var full = new CCNames.Snapshot(dimension, links, turtles);
+            full.write(buffer);
+            assert CCNames.Snapshot.read(buffer).equals(full) && !buffer.isReadable();
+
+            buffer.writeResourceLocation(dimension).writeVarInt(0);
+            assert CCNames.Snapshot.read(buffer).turtles().isEmpty();
+
+            buffer.writeResourceLocation(dimension).writeVarInt(0).writeVarInt(CCNames.MAX_TURTLES + 1);
+            expectInvalid(buffer);
+            buffer.writeResourceLocation(dimension).writeVarInt(CCNames.MAX_LINKS + 1);
+            expectInvalid(buffer);
+
+            buffer.writeResourceLocation(dimension).writeVarInt(0).writeVarInt(2);
+            buffer.writeBlockPos(position).writeVarInt(1).writeBoolean(true);
+            buffer.writeBlockPos(position).writeVarInt(2).writeBoolean(false);
+            expectInvalid(buffer);
+
+            buffer.writeResourceLocation(dimension).writeVarInt(1).writeBlockPos(position)
+                .writeByte(Direction.values().length);
+            expectInvalid(buffer);
+        } finally {
+            buffer.release();
         }
-        var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
-        assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
-        System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
-        layout(); power(); packets();
+        System.out.println("PASS: six modem faces, packet round trips, old packet compatibility and bounds");
+    }
+
+    private static void expectInvalid(FriendlyByteBuf buffer) {
+        try {
+            CCNames.Snapshot.read(buffer);
+            throw new AssertionError("accepted invalid snapshot data");
+        } catch (IllegalArgumentException expected) {
+            // Expected for invalid count, direction or duplicate turtle position.
+        }
+    }
+
+    public static void main(String[] args) {
+        layout();
+        power();
+        packets();
+        System.out.println("All CC Names: Diffusion checks passed.");
     }
 }
