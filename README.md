@@ -35,7 +35,7 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 .\gradlew.bat selfTest
 ```
 
-构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2.jar`，其中包含 MIT 许可证文本和来源说明。可用以下任务启动 Forge 开发客户端或服务端：
+构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2-cc-tweaked-1.101.3.jar`，文件名末尾标注其适配的 CC:Tweaked 版本。JAR 包含 MIT 许可证文本和来源说明。可用以下任务启动 Forge 开发客户端或服务端：
 
 ```powershell
 .\gradlew.bat runClient
